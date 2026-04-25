@@ -1,0 +1,591 @@
+{%- liquid
+  assign section_id = 'customer-testimonial-' | append: section.id
+  assign active_block = section.blocks | first
+  assign background_color = section.settings.background_color
+  assign text_color = section.settings.text_color
+  assign accent_color = section.settings.accent_color
+-%}
+
+<section
+  id="{{ section_id }}"
+  class="from-customer-testimonial color-{{ section.settings.color_scheme }}"
+  style="
+    --fct-background: {{ background_color }};
+    --fct-text: {{ text_color }};
+    --fct-muted: {{ section.settings.muted_text_color }};
+    --fct-accent: {{ accent_color }};
+    --fct-card-radius: {{ section.settings.image_border_radius }}px;
+    --fct-section-padding-top: {{ section.settings.padding_top }}px;
+    --fct-section-padding-bottom: {{ section.settings.padding_bottom }}px;
+  "
+>
+  <div class="from-customer-testimonial__inner page-width">
+    <div class="from-customer-testimonial__content" aria-live="polite">
+      <div class="from-customer-testimonial__quote-mark" aria-hidden="true">”</div>
+
+      <div class="from-customer-testimonial__slides">
+        {%- if section.blocks.size > 0 -%}
+          {%- for block in section.blocks -%}
+            <article
+              class="from-customer-testimonial__slide{% if forloop.first %} is-active{% endif %}"
+              data-fct-slide
+              data-fct-index="{{ forloop.index0 }}"
+              {{ block.shopify_attributes }}
+            >
+              {%- if section.settings.eyebrow != blank -%}
+                <p class="from-customer-testimonial__eyebrow">{{ section.settings.eyebrow | escape }}</p>
+              {%- endif -%}
+
+              {%- if block.settings.quote != blank -%}
+                <blockquote class="from-customer-testimonial__quote">
+                  {{ block.settings.quote }}
+                </blockquote>
+              {%- endif -%}
+
+              {%- if block.settings.author != blank or block.settings.author_detail != blank -%}
+                <p class="from-customer-testimonial__author">
+                  {%- if block.settings.author != blank -%}
+                    <span>{{ block.settings.author | escape }}</span>
+                  {%- endif -%}
+                  {%- if block.settings.author_detail != blank -%}
+                    <span>{{ block.settings.author_detail | escape }}</span>
+                  {%- endif -%}
+                </p>
+              {%- endif -%}
+            </article>
+          {%- endfor -%}
+        {%- else -%}
+          <article class="from-customer-testimonial__slide is-active">
+            <p class="from-customer-testimonial__eyebrow">From the customer</p>
+            <blockquote class="from-customer-testimonial__quote">
+              I bought this for gifting purposes and I am very pleased to tell that they did really loved and cherished it.
+            </blockquote>
+            <p class="from-customer-testimonial__author">
+              <span>Robin sharma</span>
+              <span>CEO</span>
+            </p>
+          </article>
+        {%- endif -%}
+      </div>
+
+      {%- if section.blocks.size > 1 and section.settings.show_navigation -%}
+        <div class="from-customer-testimonial__navigation" aria-label="Testimonial navigation">
+          <button
+            class="from-customer-testimonial__nav-button"
+            type="button"
+            data-fct-prev
+            aria-label="Previous testimonial"
+          >
+            <span aria-hidden="true">←</span>
+          </button>
+          <button
+            class="from-customer-testimonial__nav-button"
+            type="button"
+            data-fct-next
+            aria-label="Next testimonial"
+          >
+            <span aria-hidden="true">→</span>
+          </button>
+        </div>
+      {%- endif -%}
+    </div>
+
+    <div class="from-customer-testimonial__media">
+      {%- if active_block and active_block.settings.image != blank -%}
+        <div class="from-customer-testimonial__image is-active" data-fct-image data-fct-index="0">
+          {{
+            active_block.settings.image
+            | image_url: width: 1100
+            | image_tag:
+              widths: '360, 540, 720, 900, 1100',
+              sizes: '(min-width: 990px) 42vw, 90vw',
+              loading: 'lazy'
+          }}
+        </div>
+      {%- elsif section.settings.fallback_image != blank -%}
+        <div class="from-customer-testimonial__image is-active" data-fct-image data-fct-index="0">
+          {{
+            section.settings.fallback_image
+            | image_url: width: 1100
+            | image_tag:
+              widths: '360, 540, 720, 900, 1100',
+              sizes: '(min-width: 990px) 42vw, 90vw',
+              loading: 'lazy'
+          }}
+        </div>
+      {%- else -%}
+        <div class="from-customer-testimonial__placeholder is-active" data-fct-image data-fct-index="0">
+          {{ 'image' | placeholder_svg_tag: 'placeholder-svg' }}
+        </div>
+      {%- endif -%}
+
+      {%- if section.blocks.size > 1 -%}
+        {%- for block in section.blocks offset: 1 -%}
+          {%- if block.settings.image != blank -%}
+            <div class="from-customer-testimonial__image" data-fct-image data-fct-index="{{ forloop.index }}">
+              {{
+                block.settings.image
+                | image_url: width: 1100
+                | image_tag:
+                  widths: '360, 540, 720, 900, 1100',
+                  sizes: '(min-width: 990px) 42vw, 90vw',
+                  loading: 'lazy'
+              }}
+            </div>
+          {%- elsif section.settings.fallback_image != blank -%}
+            <div class="from-customer-testimonial__image" data-fct-image data-fct-index="{{ forloop.index }}">
+              {{
+                section.settings.fallback_image
+                | image_url: width: 1100
+                | image_tag:
+                  widths: '360, 540, 720, 900, 1100',
+                  sizes: '(min-width: 990px) 42vw, 90vw',
+                  loading: 'lazy'
+              }}
+            </div>
+          {%- else -%}
+            <div class="from-customer-testimonial__placeholder" data-fct-image data-fct-index="{{ forloop.index }}">
+              {{ 'image' | placeholder_svg_tag: 'placeholder-svg' }}
+            </div>
+          {%- endif -%}
+        {%- endfor -%}
+      {%- endif -%}
+
+      {%- if section.settings.badge_image != blank or section.settings.badge_text != blank -%}
+        <div class="from-customer-testimonial__badge" aria-label="{{ section.settings.badge_alt | escape }}">
+          {%- if section.settings.badge_image != blank -%}
+            {{
+              section.settings.badge_image
+              | image_url: width: 220
+              | image_tag:
+                widths: '120, 160, 220',
+                sizes: '110px',
+                class: 'from-customer-testimonial__badge-image',
+                loading: 'lazy',
+                alt: section.settings.badge_alt
+            }}
+          {%- else -%}
+            <span>{{ section.settings.badge_text | escape }}</span>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+<style>
+  #{{ section_id }} {
+    background: var(--fct-background);
+    color: var(--fct-text);
+    padding-block: var(--fct-section-padding-top) var(--fct-section-padding-bottom);
+  }
+
+  #{{ section_id }} .from-customer-testimonial__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(320px, 0.92fr);
+    gap: clamp(2rem, 8vw, 8rem);
+    align-items: center;
+  }
+
+  #{{ section_id }} .from-customer-testimonial__content {
+    min-height: 420px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    position: relative;
+  }
+
+  #{{ section_id }} .from-customer-testimonial__quote-mark {
+    color: var(--fct-accent);
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: clamp(4rem, 8vw, 7rem);
+    font-weight: 700;
+    line-height: 0.6;
+    margin-bottom: 2rem;
+  }
+
+  #{{ section_id }} .from-customer-testimonial__slides {
+    position: relative;
+  }
+
+  #{{ section_id }} .from-customer-testimonial__slide {
+    display: none;
+    max-width: 560px;
+  }
+
+  #{{ section_id }} .from-customer-testimonial__slide.is-active {
+    display: block;
+  }
+
+  #{{ section_id }} .from-customer-testimonial__eyebrow {
+    color: var(--fct-muted);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    margin: 0 0 1.25rem;
+    text-transform: uppercase;
+  }
+
+  #{{ section_id }} .from-customer-testimonial__quote {
+    border: 0;
+    color: var(--fct-text);
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: clamp(1.65rem, 3vw, 2.65rem);
+    font-style: normal;
+    font-weight: 500;
+    line-height: 1.06;
+    margin: 0;
+  }
+
+  #{{ section_id }} .from-customer-testimonial__author {
+    color: var(--fct-muted);
+    display: flex;
+    flex-wrap: wrap;
+    font-size: 0.82rem;
+    font-weight: 700;
+    gap: 0.35rem;
+    margin: 2rem 0 0;
+  }
+
+  #{{ section_id }} .from-customer-testimonial__author span + span::before {
+    content: ', ';
+  }
+
+  #{{ section_id }} .from-customer-testimonial__navigation {
+    display: flex;
+    gap: 1.25rem;
+    margin-top: auto;
+    padding-top: 4rem;
+  }
+
+  #{{ section_id }} .from-customer-testimonial__nav-button {
+    appearance: none;
+    background: transparent;
+    border: 0;
+    color: var(--fct-text);
+    cursor: pointer;
+    font-size: 2.25rem;
+    line-height: 1;
+    padding: 0;
+    transition: opacity 160ms ease, transform 160ms ease;
+  }
+
+  #{{ section_id }} .from-customer-testimonial__nav-button:hover,
+  #{{ section_id }} .from-customer-testimonial__nav-button:focus-visible {
+    opacity: 0.72;
+    transform: translateX(2px);
+  }
+
+  #{{ section_id }} .from-customer-testimonial__media {
+    aspect-ratio: 1.06 / 1;
+    border-radius: var(--fct-card-radius);
+    min-height: 360px;
+    position: relative;
+  }
+
+  #{{ section_id }} .from-customer-testimonial__image,
+  #{{ section_id }} .from-customer-testimonial__placeholder {
+    border-radius: var(--fct-card-radius);
+    display: none;
+    height: 100%;
+    inset: 0;
+    overflow: hidden;
+    position: absolute;
+    width: 100%;
+  }
+
+  #{{ section_id }} .from-customer-testimonial__image.is-active,
+  #{{ section_id }} .from-customer-testimonial__placeholder.is-active {
+    display: block;
+  }
+
+  #{{ section_id }} .from-customer-testimonial__placeholder {
+    background: rgba(0, 0, 0, 0.04);
+  }
+
+  #{{ section_id }} .from-customer-testimonial__image img {
+    height: 100%;
+    object-fit: cover;
+    width: 100%;
+  }
+
+  #{{ section_id }} .from-customer-testimonial__placeholder svg {
+    height: 100%;
+    width: 100%;
+  }
+
+  #{{ section_id }} .from-customer-testimonial__badge {
+    align-items: center;
+    aspect-ratio: 1;
+    background: radial-gradient(circle, rgba(255,255,255,0.24), rgba(0,0,0,0.12)), var(--fct-accent);
+    border: 5px solid var(--fct-background);
+    border-radius: 50%;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.2);
+    color: var(--fct-background);
+    display: flex;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: clamp(1.4rem, 3vw, 2.6rem);
+    font-weight: 700;
+    justify-content: center;
+    left: 0;
+    max-width: 150px;
+    overflow: hidden;
+    position: absolute;
+    text-align: center;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: clamp(94px, 12vw, 150px);
+    z-index: 2;
+  }
+
+  #{{ section_id }} .from-customer-testimonial__badge-image {
+    height: 100%;
+    object-fit: cover;
+    width: 100%;
+  }
+
+  @media screen and (max-width: 989px) {
+    #{{ section_id }} .from-customer-testimonial__inner {
+      grid-template-columns: 1fr;
+      gap: 2.5rem;
+    }
+
+    #{{ section_id }} .from-customer-testimonial__content {
+      min-height: auto;
+    }
+
+    #{{ section_id }} .from-customer-testimonial__navigation {
+      padding-top: 2rem;
+    }
+
+    #{{ section_id }} .from-customer-testimonial__media {
+      min-height: auto;
+      width: 100%;
+    }
+
+    #{{ section_id }} .from-customer-testimonial__badge {
+      left: 1.25rem;
+      top: 0;
+      transform: translateY(-35%);
+    }
+  }
+
+  @media screen and (max-width: 749px) {
+    #{{ section_id }} {
+      padding-block: calc(var(--fct-section-padding-top) * 0.7) calc(var(--fct-section-padding-bottom) * 0.7);
+    }
+
+    #{{ section_id }} .from-customer-testimonial__inner {
+      gap: 2rem;
+    }
+
+    #{{ section_id }} .from-customer-testimonial__quote-mark {
+      margin-bottom: 1.25rem;
+    }
+
+    #{{ section_id }} .from-customer-testimonial__quote {
+      font-size: clamp(1.45rem, 8vw, 2rem);
+    }
+  }
+</style>
+
+<script>
+  (() => {
+    const section = document.getElementById({{ section_id | json }});
+    if (!section || section.dataset.fctInitialized === 'true') return;
+
+    const slides = Array.from(section.querySelectorAll('[data-fct-slide]'));
+    const images = Array.from(section.querySelectorAll('[data-fct-image]'));
+    const previous = section.querySelector('[data-fct-prev]');
+    const next = section.querySelector('[data-fct-next]');
+    let activeIndex = 0;
+
+    section.dataset.fctInitialized = 'true';
+
+    const setActiveSlide = (index) => {
+      if (!slides.length) return;
+
+      activeIndex = (index + slides.length) % slides.length;
+
+      slides.forEach((slide, slideIndex) => {
+        slide.classList.toggle('is-active', slideIndex === activeIndex);
+      });
+
+      images.forEach((image) => {
+        image.classList.toggle('is-active', Number(image.dataset.fctIndex) === activeIndex);
+      });
+    };
+
+    previous?.addEventListener('click', () => setActiveSlide(activeIndex - 1));
+    next?.addEventListener('click', () => setActiveSlide(activeIndex + 1));
+
+    document.addEventListener('shopify:section:load', (event) => {
+      if (event.target?.id === section.id) {
+        section.dataset.fctInitialized = '';
+      }
+    });
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "From the customer",
+  "tag": "section",
+  "class": "section-from-customer-testimonial",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "From the customer"
+    },
+    {
+      "type": "image_picker",
+      "id": "fallback_image",
+      "label": "Fallback image"
+    },
+    {
+      "type": "image_picker",
+      "id": "badge_image",
+      "label": "Badge image"
+    },
+    {
+      "type": "text",
+      "id": "badge_alt",
+      "label": "Badge image alt text",
+      "default": "Brand seal"
+    },
+    {
+      "type": "text",
+      "id": "badge_text",
+      "label": "Badge text",
+      "default": "NR"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_navigation",
+      "label": "Show navigation arrows",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text",
+      "default": "#1e1e1e"
+    },
+    {
+      "type": "color",
+      "id": "muted_text_color",
+      "label": "Muted text",
+      "default": "#5d5d5d"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Accent",
+      "default": "#9b6a17"
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "range",
+      "id": "image_border_radius",
+      "label": "Image corner radius",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "default": 72
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "default": 72
+    }
+  ],
+  "blocks": [
+    {
+      "type": "testimonial",
+      "name": "Testimonial",
+      "settings": [
+        {
+          "type": "richtext",
+          "id": "quote",
+          "label": "Quote",
+          "default": "<p>I bought this for gifting purposes and I am very pleased to tell that they did really loved and cherished it. It's totally gift friendly for such a luxurious looking Jewelry -- You ace gifting if you get this.</p>"
+        },
+        {
+          "type": "text",
+          "id": "author",
+          "label": "Author",
+          "default": "Robin sharma"
+        },
+        {
+          "type": "text",
+          "id": "author_detail",
+          "label": "Author detail",
+          "default": "CEO"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image"
+        }
+      ]
+    }
+  ],
+  "max_blocks": 8,
+  "presets": [
+    {
+      "name": "From the customer",
+      "category": "Testimonials",
+      "blocks": [
+        {
+          "type": "testimonial"
+        },
+        {
+          "type": "testimonial",
+          "settings": {
+            "quote": "<p>The piece looked premium and arrived beautifully packed. It made the perfect occasion gift.</p>",
+            "author": "Aditi Rao",
+            "author_detail": "Customer"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}
