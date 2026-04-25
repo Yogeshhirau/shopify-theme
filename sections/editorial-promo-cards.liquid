@@ -1,0 +1,500 @@
+{%- liquid
+  assign section_id = 'editorial-promo-cards-' | append: section.id
+-%}
+
+<section
+  id="{{ section_id }}"
+  class="editorial-promo-cards color-{{ section.settings.color_scheme }}"
+  style="
+    --epc-background: {{ section.settings.background_color }};
+    --epc-pattern-color: {{ section.settings.pattern_color }};
+    --epc-accent: {{ section.settings.accent_color }};
+    --epc-text: {{ section.settings.text_color }};
+    --epc-muted: {{ section.settings.muted_text_color }};
+    --epc-button-background: {{ section.settings.button_background }};
+    --epc-button-text: {{ section.settings.button_text_color }};
+    --epc-card-radius: {{ section.settings.card_radius }}px;
+    --epc-padding-top: {{ section.settings.padding_top }}px;
+    --epc-padding-bottom: {{ section.settings.padding_bottom }}px;
+  "
+>
+  <div class="editorial-promo-cards__inner page-width">
+    {%- if section.settings.show_dividers -%}
+      <div class="editorial-promo-cards__divider" aria-hidden="true">
+        <span></span>
+        <span class="editorial-promo-cards__ornament">{{ section.settings.ornament_text | escape }}</span>
+        <span></span>
+      </div>
+    {%- endif -%}
+
+    <div class="editorial-promo-cards__grid">
+      {%- if section.blocks.size > 0 -%}
+        {%- for block in section.blocks -%}
+          <article class="editorial-promo-cards__card" {{ block.shopify_attributes }}>
+            {%- if block.settings.link != blank -%}
+              <a class="editorial-promo-cards__card-link" href="{{ block.settings.link }}" aria-label="{{ block.settings.heading | default: block.settings.button_label | escape }}">
+            {%- else -%}
+              <div class="editorial-promo-cards__card-link">
+            {%- endif -%}
+
+              <div class="editorial-promo-cards__media">
+                {%- if block.settings.image != blank -%}
+                  {{
+                    block.settings.image
+                    | image_url: width: 1200
+                    | image_tag:
+                      widths: '360, 540, 720, 900, 1200',
+                      sizes: '(min-width: 990px) 45vw, 92vw',
+                      loading: 'lazy'
+                  }}
+                {%- else -%}
+                  {{ 'lifestyle-1' | placeholder_svg_tag: 'placeholder-svg' }}
+                {%- endif -%}
+              </div>
+
+              <div class="editorial-promo-cards__overlay"></div>
+
+              <div class="editorial-promo-cards__content">
+                {%- if block.settings.heading != blank -%}
+                  <h2 class="editorial-promo-cards__heading">{{ block.settings.heading | escape }}</h2>
+                {%- endif -%}
+
+                {%- if block.settings.text != blank -%}
+                  <div class="editorial-promo-cards__text">{{ block.settings.text }}</div>
+                {%- endif -%}
+
+                {%- if block.settings.button_label != blank -%}
+                  <span class="editorial-promo-cards__button">
+                    {{ block.settings.button_label | escape }}
+                    <span aria-hidden="true">→</span>
+                  </span>
+                {%- endif -%}
+              </div>
+
+            {%- if block.settings.link != blank -%}
+              </a>
+            {%- else -%}
+              </div>
+            {%- endif -%}
+          </article>
+        {%- endfor -%}
+      {%- else -%}
+        {%- for index in (1..2) -%}
+          <article class="editorial-promo-cards__card">
+            <div class="editorial-promo-cards__card-link">
+              <div class="editorial-promo-cards__media">
+                {{ 'lifestyle-1' | placeholder_svg_tag: 'placeholder-svg' }}
+              </div>
+              <div class="editorial-promo-cards__overlay"></div>
+              <div class="editorial-promo-cards__content">
+                <h2 class="editorial-promo-cards__heading">
+                  {%- if forloop.first -%}Limited Pieces{%- else -%}Seasonal Edits{%- endif -%}
+                </h2>
+                <div class="editorial-promo-cards__text"><p>It is a long established fact that a reader.</p></div>
+                <span class="editorial-promo-cards__button">Explore more <span aria-hidden="true">→</span></span>
+              </div>
+            </div>
+          </article>
+        {%- endfor -%}
+      {%- endif -%}
+    </div>
+
+    {%- if section.settings.show_dividers -%}
+      <div class="editorial-promo-cards__divider editorial-promo-cards__divider--bottom" aria-hidden="true">
+        <span></span>
+        <span class="editorial-promo-cards__ornament">{{ section.settings.ornament_text | escape }}</span>
+        <span></span>
+      </div>
+    {%- endif -%}
+  </div>
+</section>
+
+<style>
+  #{{ section_id }} {
+    background-color: var(--epc-background);
+    background-image:
+      radial-gradient(circle at 1px 1px, var(--epc-pattern-color) 1px, transparent 1px);
+    background-size: {{ section.settings.pattern_size }}px {{ section.settings.pattern_size }}px;
+    color: var(--epc-text);
+    padding-block: var(--epc-padding-top) var(--epc-padding-bottom);
+  }
+
+  #{{ section_id }} .editorial-promo-cards__inner {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(2rem, 5vw, 3.75rem);
+  }
+
+  #{{ section_id }} .editorial-promo-cards__divider {
+    align-items: center;
+    color: var(--epc-accent);
+    display: grid;
+    gap: clamp(0.75rem, 2vw, 1.5rem);
+    grid-template-columns: 1fr auto 1fr;
+  }
+
+  #{{ section_id }} .editorial-promo-cards__divider span:not(.editorial-promo-cards__ornament) {
+    background: currentColor;
+    display: block;
+    height: 1px;
+    opacity: 0.74;
+  }
+
+  #{{ section_id }} .editorial-promo-cards__ornament {
+    align-items: center;
+    border: 2px solid currentColor;
+    border-radius: 999px;
+    display: inline-flex;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: clamp(1.35rem, 2.8vw, 2.5rem);
+    height: clamp(3.25rem, 7vw, 5rem);
+    justify-content: center;
+    line-height: 1;
+    min-width: clamp(3.25rem, 7vw, 5rem);
+    padding: 0 0.35em;
+  }
+
+  #{{ section_id }} .editorial-promo-cards__grid {
+    display: grid;
+    gap: clamp(1.5rem, 5vw, 4rem);
+    grid-template-columns: repeat({{ section.settings.columns_desktop }}, minmax(0, 1fr));
+    position: relative;
+  }
+
+  #{{ section_id }} .editorial-promo-cards__grid::before {
+    background: var(--epc-accent);
+    content: "";
+    height: calc(100% + clamp(4rem, 10vw, 7rem));
+    left: 50%;
+    opacity: 0.45;
+    position: absolute;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 1px;
+  }
+
+  #{{ section_id }} .editorial-promo-cards__card {
+    border-radius: var(--epc-card-radius);
+    min-height: clamp(320px, 37vw, 460px);
+    overflow: hidden;
+    position: relative;
+  }
+
+  #{{ section_id }} .editorial-promo-cards__card-link {
+    color: inherit;
+    display: block;
+    height: 100%;
+    min-height: inherit;
+    position: relative;
+    text-decoration: none;
+  }
+
+  #{{ section_id }} .editorial-promo-cards__media,
+  #{{ section_id }} .editorial-promo-cards__media img,
+  #{{ section_id }} .editorial-promo-cards__media svg {
+    height: 100%;
+    inset: 0;
+    position: absolute;
+    width: 100%;
+  }
+
+  #{{ section_id }} .editorial-promo-cards__media img,
+  #{{ section_id }} .editorial-promo-cards__media svg {
+    display: block;
+    object-fit: cover;
+    transition: transform 500ms ease;
+  }
+
+  #{{ section_id }} .editorial-promo-cards__overlay {
+    background:
+      linear-gradient(90deg, rgba(0, 0, 0, {{ section.settings.overlay_opacity | divided_by: 100.0 }}) 0%, rgba(0, 0, 0, 0.28) 52%, rgba(0, 0, 0, 0.08) 100%),
+      linear-gradient(0deg, rgba(0, 0, 0, 0.45), transparent 62%);
+    inset: 0;
+    position: absolute;
+    z-index: 1;
+  }
+
+  #{{ section_id }} .editorial-promo-cards__content {
+    bottom: clamp(1.5rem, 4vw, 3.25rem);
+    left: clamp(1.5rem, 4vw, 3.25rem);
+    max-width: min(82%, 440px);
+    position: absolute;
+    z-index: 2;
+  }
+
+  #{{ section_id }} .editorial-promo-cards__heading {
+    color: var(--epc-text);
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: clamp(2rem, 4vw, 3.2rem);
+    font-weight: 600;
+    line-height: 0.95;
+    margin: 0;
+  }
+
+  #{{ section_id }} .editorial-promo-cards__text {
+    color: var(--epc-muted);
+    font-size: clamp(0.85rem, 1.2vw, 1rem);
+    font-weight: 700;
+    line-height: 1.45;
+    margin-top: 1rem;
+  }
+
+  #{{ section_id }} .editorial-promo-cards__text p {
+    margin: 0;
+  }
+
+  #{{ section_id }} .editorial-promo-cards__button {
+    align-items: center;
+    background: var(--epc-button-background);
+    border-radius: {{ section.settings.button_radius }}px;
+    color: var(--epc-button-text);
+    display: inline-flex;
+    font-size: 0.82rem;
+    font-weight: 800;
+    gap: 0.45rem;
+    letter-spacing: 0.02em;
+    margin-top: 1.5rem;
+    padding: 0.9rem 1.25rem;
+    text-transform: uppercase;
+    transition: transform 180ms ease, box-shadow 180ms ease;
+  }
+
+  #{{ section_id }} .editorial-promo-cards__card-link:hover .editorial-promo-cards__media img,
+  #{{ section_id }} .editorial-promo-cards__card-link:focus-visible .editorial-promo-cards__media img {
+    transform: scale(1.04);
+  }
+
+  #{{ section_id }} .editorial-promo-cards__card-link:hover .editorial-promo-cards__button,
+  #{{ section_id }} .editorial-promo-cards__card-link:focus-visible .editorial-promo-cards__button {
+    box-shadow: 0 10px 22px rgba(0, 0, 0, 0.22);
+    transform: translateY(-2px);
+  }
+
+  @media screen and (max-width: 989px) {
+    #{{ section_id }} .editorial-promo-cards__grid {
+      grid-template-columns: 1fr;
+    }
+
+    #{{ section_id }} .editorial-promo-cards__grid::before {
+      display: none;
+    }
+  }
+
+  @media screen and (max-width: 749px) {
+    #{{ section_id }} {
+      padding-block: calc(var(--epc-padding-top) * 0.7) calc(var(--epc-padding-bottom) * 0.7);
+    }
+
+    #{{ section_id }} .editorial-promo-cards__content {
+      max-width: 88%;
+    }
+  }
+</style>
+
+{% schema %}
+{
+  "name": "Editorial promo cards",
+  "tag": "section",
+  "class": "section-editorial-promo-cards",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_dividers",
+      "label": "Show decorative dividers",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "ornament_text",
+      "label": "Ornament text",
+      "default": "NR"
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background",
+      "default": "#55180f"
+    },
+    {
+      "type": "color",
+      "id": "pattern_color",
+      "label": "Pattern",
+      "default": "#7d2a1d"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Divider and ornament",
+      "default": "#9b6a17"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Card text",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "muted_text_color",
+      "label": "Card muted text",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "button_background",
+      "label": "Button background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "button_text_color",
+      "label": "Button text",
+      "default": "#1b1b1b"
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "select",
+      "id": "columns_desktop",
+      "label": "Desktop columns",
+      "options": [
+        {
+          "value": "1",
+          "label": "1"
+        },
+        {
+          "value": "2",
+          "label": "2"
+        }
+      ],
+      "default": "2"
+    },
+    {
+      "type": "range",
+      "id": "card_radius",
+      "label": "Card corner radius",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 10
+    },
+    {
+      "type": "range",
+      "id": "button_radius",
+      "label": "Button corner radius",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 5
+    },
+    {
+      "type": "range",
+      "id": "overlay_opacity",
+      "label": "Image overlay opacity",
+      "min": 0,
+      "max": 90,
+      "step": 5,
+      "unit": "%",
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "pattern_size",
+      "label": "Pattern spacing",
+      "min": 8,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding",
+      "min": 0,
+      "max": 180,
+      "step": 4,
+      "unit": "px",
+      "default": 80
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 180,
+      "step": 4,
+      "unit": "px",
+      "default": 80
+    }
+  ],
+  "blocks": [
+    {
+      "type": "promo_card",
+      "name": "Promo card",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image"
+        },
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "Limited Pieces"
+        },
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "Text",
+          "default": "<p>It is a long established fact that a reader.</p>"
+        },
+        {
+          "type": "text",
+          "id": "button_label",
+          "label": "Button label",
+          "default": "Explore more"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link"
+        }
+      ]
+    }
+  ],
+  "max_blocks": 4,
+  "presets": [
+    {
+      "name": "Editorial promo cards",
+      "category": "Image",
+      "blocks": [
+        {
+          "type": "promo_card"
+        },
+        {
+          "type": "promo_card",
+          "settings": {
+            "heading": "Seasonal Edits"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}
